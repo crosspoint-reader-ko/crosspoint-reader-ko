@@ -255,6 +255,7 @@
       // Group by category
       const groups = {};
       allSettings.forEach(function(s) {
+        if (!s.category) return;
         if (!groups[s.category]) groups[s.category] = [];
         groups[s.category].push(s);
       });

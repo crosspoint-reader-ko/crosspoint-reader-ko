@@ -90,6 +90,11 @@ if (parsedSize != fileSize) {
 
 ## `section.bin`
 
+`paragraphIndentSpaces` uses 0–5 for numeric overrides and 6 for Off.
+Complete and partial section files compare this byte with the active reader
+settings. Existing numeric cache keys and clipping signatures remain valid.
+Off uses its own cache key and clipping signature.
+
 ### Versions 101 and 102 (Korean fork)
 
 Both keep the version 100 header. They only invalidate older caches because the
@@ -633,7 +638,7 @@ struct SectionBin {
     float lineCompression;
     bool extraParagraphSpacing;
     bool paragraphIndent [[comment("Korean fork: first-line indent toggle")]];
-    u8 paragraphIndentSpaces;
+    u8 paragraphIndentSpaces;  // 0-5 override spaces, 6 follows book CSS
     u8 paragraphAlignment;
     bool characterWrap [[comment("Korean fork: break at any character")]];
     u16 viewportWidth;

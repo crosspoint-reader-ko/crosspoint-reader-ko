@@ -124,7 +124,9 @@ void ReaderOptionsActivity::buildScreen(UiScreen& screen) {
       const auto labels = setting.enumLabels();
       if (value < labels.size()) item.value = I18N.get(labels[value]);
     } else if (setting.type == SettingType::VALUE) {
-      valueTexts[i] = std::to_string(SETTINGS.*(setting.valuePtr));
+      valueTexts[i] = setting.valuePtr == &CrossPointSettings::paragraphIndentation
+                          ? paragraphIndentValueText()
+                          : std::to_string(SETTINGS.*(setting.valuePtr));
       if (setting.nameId == StrId::STR_WORD_SPACING) valueTexts[i] += "%";
       item.value = valueTexts[i].c_str();
     }

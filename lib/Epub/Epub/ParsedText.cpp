@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "CjkBreaks.h"
+#include "ReaderRenderSpec.h"
 #include "TokenBoundary.h"
 #include "hyphenation/HyphenationCommon.h"
 #include "hyphenation/Hyphenator.h"
@@ -1216,6 +1217,9 @@ int ParsedText::resolveFirstLineIndent(const bool isFirstLine, const GfxRenderer
   // A hanging indent may not reach past the block's left inset, or the line starts off-page.
   if (blockStyle.textIndentDefined && blockStyle.textIndent < 0) {
     return std::max<int>(blockStyle.textIndent, -blockStyle.leftInset());
+  }
+  if (paragraphIndentSpaces == PARAGRAPH_INDENT_OFF) {
+    return blockStyle.textIndentDefined ? blockStyle.textIndent : 0;
   }
   if (paragraphIndentSpaces == 0) return 0;
   return scaleSpace(renderer.getSpaceWidth(fontId, EpdFontFamily::REGULAR), wordSpacingPercent) * paragraphIndentSpaces;

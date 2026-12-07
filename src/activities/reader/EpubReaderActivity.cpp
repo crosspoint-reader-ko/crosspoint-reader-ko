@@ -396,11 +396,21 @@ void EpubReaderActivity::openReaderMenu() {
     }
   };
   const auto takeSnapshot = [] {
-    return LayoutSnapshot{SETTINGS.lineSpacing,           SETTINGS.screenMargin,          SETTINGS.paragraphAlignment,
-                          SETTINGS.embeddedStyle,         SETTINGS.extraParagraphSpacing, SETTINGS.paragraphIndent,
-                          SETTINGS.paragraphIndentSpaces, SETTINGS.characterWrap,         SETTINGS.textAntiAliasing,
-                          SETTINGS.imageRendering,        SETTINGS.hyphenationEnabled,    SETTINGS.focusReadingEnabled,
-                          SETTINGS.characterSpacing,      SETTINGS.wordSpacing,           SETTINGS.getReaderFontId()};
+    return LayoutSnapshot{SETTINGS.lineSpacing,
+                          SETTINGS.screenMargin,
+                          SETTINGS.paragraphAlignment,
+                          SETTINGS.embeddedStyle,
+                          SETTINGS.extraParagraphSpacing,
+                          SETTINGS.paragraphIndent,
+                          SETTINGS.getParagraphIndentSpaces(),
+                          SETTINGS.characterWrap,
+                          SETTINGS.textAntiAliasing,
+                          SETTINGS.imageRendering,
+                          SETTINGS.hyphenationEnabled,
+                          SETTINGS.focusReadingEnabled,
+                          SETTINGS.characterSpacing,
+                          SETTINGS.wordSpacing,
+                          SETTINGS.getReaderFontId()};
   };
   const LayoutSnapshot before = takeSnapshot();
 

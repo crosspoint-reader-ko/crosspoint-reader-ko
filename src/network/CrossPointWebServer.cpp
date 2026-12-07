@@ -1399,11 +1399,25 @@ void CrossPointWebServer::handleSettingsPage() const {
   LOG_DBG("WEB", "Served settings page");
 }
 
+namespace {
+std::vector<SettingInfo> getWebSettingsList(const std::vector<DictionaryEntry>& dictionaries) {
+  auto settings = getSettingsList(&dictionaries);
+  for (auto& setting : settings) {
+    if (setting.valuePtr == &CrossPointSettings::paragraphIndentation) {
+      setting.type = SettingType::ENUM;
+      setting.enumStringValues = paragraphIndentLabels();
+      break;
+    }
+  }
+  return settings;
+}
+}  // namespace
+
 void CrossPointWebServer::handleGetSettings() const {
   // Fonts are picked on-device (FontSelectionActivity), so there is no SD font registry here.
   std::vector<DictionaryEntry> dictionaries;
   DictionaryRegistry::discover(dictionaries);
-  const auto& settings = getSettingsList(&dictionaries);
+  const auto settings = getWebSettingsList(dictionaries);
 
   server->setContentLength(CONTENT_LENGTH_UNKNOWN);
   server->send(200, "application/json", "");
@@ -1508,6 +1522,21 @@ void CrossPointWebServer::handleGetSettings() const {
     resetTaskWatchdogIfSubscribed();  // Reset watchdog: each sendContent() is a blocking network write
   }
 
+  doc.clear();
+  doc["key"] = "paragraphIndentSpaces";
+  doc["name"] = tr(STR_PARAGRAPH_INDENTATION);
+  doc["type"] = "value";
+  const uint8_t width = SETTINGS.getParagraphIndentSpaces();
+  doc["value"] = width == PARAGRAPH_INDENT_OFF ? 0 : width;
+  doc["min"] = 0;
+  doc["max"] = 5;
+  doc["step"] = 1;
+  if (!doc.overflowed()) {
+    if (seenFirst) server->sendContent(",");
+    const size_t len = serializeJson(doc, output, outputSize);
+    server->sendContent(output, len);
+  }
+
   server->sendContent("]");
   server->sendContent("");
   LOG_DBG("WEB", "Served settings API");
@@ -1527,9 +1556,15 @@ void CrossPointWebServer::handlePostSettings() {
     return;
   }
 
+  // Legacy callers send a space width. The new key takes precedence.
+  const int legacyIndent = doc["paragraphIndentSpaces"] | -1;
+  if (doc["paragraphIndentation"].isNull() && legacyIndent >= 0 && legacyIndent <= 5) {
+    doc["paragraphIndentation"] = legacyIndent + PARAGRAPH_INDENT_OPTION_ZERO;
+  }
+
   std::vector<DictionaryEntry> dictionaries;
   DictionaryRegistry::discover(dictionaries);
-  const auto& settings = getSettingsList(&dictionaries);
+  const auto settings = getWebSettingsList(dictionaries);
   int applied = 0;
 
   for (const auto& s : settings) {

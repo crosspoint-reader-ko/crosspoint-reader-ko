@@ -1,6 +1,9 @@
 #pragma once
 #include <cstdint>
 
+// Numeric indent widths use cache values 0 through 5.
+inline constexpr uint8_t PARAGRAPH_INDENT_OFF = 6;
+
 // The resolved text-rendering configuration a reader hands to the layout
 // engine. Section-cache validation keys on every field: a section file built
 // with a different spec is discarded and rebuilt.
@@ -46,6 +49,8 @@ inline uint32_t readerRenderSpecSignature(const ReaderRenderSpec& spec) {
   mix(static_cast<uint32_t>(spec.fontId));
   mix(static_cast<uint32_t>(spec.lineCompression * 1000.0f));
   mix(spec.extraParagraphSpacing);
+  // Keep the existing signatures for numeric widths.
+  if (spec.paragraphIndentSpaces == PARAGRAPH_INDENT_OFF) mix(PARAGRAPH_INDENT_OFF);
   mix(static_cast<uint8_t>(spec.characterSpacing));
   mix(spec.wordSpacingPercent);
   mix(spec.paragraphAlignment);

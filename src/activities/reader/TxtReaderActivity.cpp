@@ -24,6 +24,11 @@
 #include "util/ScreenshotUtil.h"
 
 namespace {
+
+uint8_t txtParagraphIndentSpaces() {
+  const uint8_t spaces = SETTINGS.getParagraphIndentSpaces();
+  return spaces == PARAGRAPH_INDENT_OFF ? 0 : spaces;
+}
 constexpr size_t CHUNK_SIZE = 8 * 1024;  // 8KB chunk for reading
 // Progress file magic and version. No longer stores a page-offset index — only
 // the current byte offset plus the layout settings used to produce it, so we
@@ -542,7 +547,7 @@ void TxtReaderActivity::recomputeLayout() {
   cachedParagraphAlignment = SETTINGS.paragraphAlignment;
   cachedCharacterWrap = SETTINGS.characterWrap;
   cachedExtraParagraphSpacing = SETTINGS.extraParagraphSpacing;
-  cachedParagraphIndentSpaces = SETTINGS.paragraphIndentSpaces;
+  cachedParagraphIndentSpaces = txtParagraphIndentSpaces();
   cachedLineCompression = SETTINGS.getReaderLineCompression();
 
   // Calculate viewport dimensions
@@ -875,7 +880,7 @@ void TxtReaderActivity::renderBook() {
     const uint8_t currentAlignment = SETTINGS.paragraphAlignment;
     const uint8_t currentCharacterWrap = SETTINGS.characterWrap;
     const uint8_t currentExtraSpacing = SETTINGS.extraParagraphSpacing;
-    const uint8_t currentParagraphIndent = SETTINGS.paragraphIndentSpaces;
+    const uint8_t currentParagraphIndent = txtParagraphIndentSpaces();
     const float currentLineCompression = SETTINGS.getReaderLineCompression();
 
     if (currentFontId != cachedFontId || currentMargin != cachedScreenMargin ||
