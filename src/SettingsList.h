@@ -185,6 +185,21 @@ void forEachBaseSetting(Fn& fn) {
 // Collects the same descriptors into an owning list for UI and web callers.
 std::vector<SettingInfo> getBaseSettingsList(size_t extraCapacity = 0);
 
+inline std::string paragraphIndentValueText() {
+  const uint8_t spaces = SETTINGS.getParagraphIndentSpaces();
+  return spaces == PARAGRAPH_INDENT_OFF ? tr(STR_STATE_OFF) : std::to_string(spaces);
+}
+
+inline std::vector<std::string> paragraphIndentLabels() {
+  std::vector<std::string> options;
+  options.reserve(PARAGRAPH_INDENT_OPTION_COUNT);
+  options.emplace_back(tr(STR_STATE_OFF));
+  for (uint8_t option = PARAGRAPH_INDENT_OPTION_ZERO; option < PARAGRAPH_INDENT_OPTION_COUNT; ++option) {
+    options.push_back(std::to_string(paragraphIndentWidth(option)));
+  }
+  return options;
+}
+
 // UI callers own the list for runtime filtering and dictionary options.
 //
 // The Korean build has no upstream font-family/font-size pickers (reader font selection routes
